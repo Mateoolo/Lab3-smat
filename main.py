@@ -4,12 +4,12 @@ from pydantic import BaseModel
 import models
 from database import engine, get_db
 
-# Crear tablas automáticamente
+
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SMAT Persistente")
 
-# --- ESQUEMAS ---
+
 
 class EstacionCreate(BaseModel):
     id: int
@@ -20,7 +20,7 @@ class LecturaCreate(BaseModel):
     estacion_id: int
     valor: float
 
-# --- ENDPOINTS ---
+
 
 @app.post("/estaciones/", status_code=201)
 def crear_estacion(estacion: EstacionCreate, db: Session = Depends(get_db)):
@@ -57,7 +57,7 @@ def registrar_lectura(lectura: LecturaCreate, db: Session = Depends(get_db)):
     return {"status": "Lectura guardada en DB"}
 
 
-# 🔥 ENDPOINT DEL RETO
+
 @app.get("/estaciones/{id}/historial")
 def obtener_historial(id: int, db: Session = Depends(get_db)):
 
@@ -86,7 +86,7 @@ def obtener_historial(id: int, db: Session = Depends(get_db)):
 @app.get("/estaciones/{id}/historial")
 def obtener_historial(id: int, db: Session = Depends(get_db)):
 
-    # 1. Validar existencia
+    
     estacion = db.query(models.EstacionDB).filter(
         models.EstacionDB.id == id
     ).first()
@@ -94,18 +94,18 @@ def obtener_historial(id: int, db: Session = Depends(get_db)):
     if not estacion:
         raise HTTPException(status_code=404, detail="Estación no encontrada")
 
-    # 2. CONSULTA SQL (LO QUE TE PIDE EL RETO)
+   
     lecturas_db = db.query(models.LecturaDB).filter(
         models.LecturaDB.estacion_id == id
     ).all()
 
-    # 3. Procesamiento
+   
     valores = [l.valor for l in lecturas_db]
 
     conteo = len(valores)
     promedio = sum(valores) / conteo if conteo > 0 else 0.0
 
-    # 4. Respuesta
+   
     return {
         "estacion_id": id,
         "lecturas": valores,
